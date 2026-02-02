@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INSIDE by Cass — Dashboard</title>
+<style>
+:root {
+    --burgundy: #401216;
+    --mauve: #63333A;
+    --tan: #9C7961;
+    --cream: #FFEDDA;
+    --blush: #D5BCAD;
+    --success: #4a7c59;
+    --warning: #b8860b;
+    --cancel: #8b3a3a;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Times New Roman',Times,serif; background:var(--cream); color:var(--burgundy); min-height:100vh; overflow:hidden; }
+
+/* ─── LOGIN PAGE ─── */
+.login-page { position:fixed; inset:0; background:var(--burgundy); display:flex; align-items:center; justify-content:center; z-index:9999; transition:opacity 0.5s, transform 0.5s; }
+.login-page.hidden { opacity:0; pointer-events:none; transform:scale(1.03); }
+.login-box { width:380px; max-width:90vw; text-align:center; }
+.login-logo { font-size:2rem; font-weight:300; letter-spacing:0.35em; color:var(--cream); margin-bottom:0.5rem; }
+.login-sub { font-size:0.7rem; letter-spacing:0.2em; color:var(--tan); margin-bottom:3rem; text-transform:uppercase; }
+.login-field { margin-bottom:1.2rem; }
+.login-field input { width:100%; padding:0.85rem 1rem; background:rgba(255,237,218,0.07); border:1px solid var(--mauve); color:var(--cream); font-size:0.85rem; font-family:'Times New Roman',Times,serif; border-radius:4px; outline:none; transition:border-color 0.25s; letter-spacing:0.08em; }
+.login-field input:focus { border-color:var(--tan); }
+.login-field input::placeholder { color:rgba(255,237,218,0.35); }
+.login-btn { width:100%; padding:0.9rem; background:var(--tan); border:none; color:var(--cream); font-size:0.78rem; letter-spacing:0.25em; text-transform:uppercase; cursor:pointer; font-family:'Times New Roman',Times,serif; border-radius:4px; transition:background 0.25s; margin-top:0.8rem; }
+.login-btn:hover { background:#b08a6e; }
+.login-error { color:#e08080; font-size:0.75rem; letter-spacing:0.08em; margin-top:1rem; min-height:1rem; }
+.login-divider { display:flex; align-items:center; gap:1rem; margin:1.5rem 0 0.5rem; }
+.login-divider span { flex:1; height:1px; background:var(--mauve); }
+.login-divider p { font-size:0.7rem; color:var(--tan); letter-spacing:0.12em; white-space:nowrap; }
+
+/* ─── DASHBOARD SHELL ─── */
+.dashboard { display:flex; min-height:100vh; opacity:0; transition:opacity 0.4s 0.1s; }
+.dashboard.visible { opacity:1; }
+
+/* Sidebar */
+.sidebar { width:240px; min-height:100vh; background:var(--burgundy); color:var(--cream); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:100; transition:transform 0.35s cubic-bezier(.4,0,.2,1); }
+.sidebar-brand { padding:2rem 1.5rem; border-bottom:1px solid var(--mauve); display:flex; justify-content:space-between; align-items:flex-start; }
+.sidebar-brand-text h1 { font-size:1.05rem; font-weight:300; letter-spacing:0.28em; }
+.sidebar-brand-text p { font-size:0.65rem; letter-spacing:0.15em; color:var(--tan); margin-top:0.35rem; text-transform:uppercase; }
+.sidebar-close { display:none; background:none; border:none; color:var(--blush); font-size:1.4rem; cursor:pointer; line-height:1; padding:0.2rem 0; }
+.sidebar-close:hover { color:var(--cream); }
+.sidebar-nav { flex:1; padding:1.2rem 0; }
+.nav-item { display:flex; align-items:center; gap:0.9rem; padding:0.82rem 1.5rem; cursor:pointer; transition:all 0.22s; font-size:0.78rem; letter-spacing:0.13em; text-transform:uppercase; color:var(--blush); border-left:3px solid transparent; text-decoration:none; }
+.nav-item:hover { background:rgba(255,237,218,0.07); color:var(--cream); }
+.nav-item.active { background:rgba(255,237,218,0.1); color:var(--cream); border-left-color:var(--tan); }
+.nav-icon { width:16px; text-align:center; font-size:0.88rem; opacity:0.65; }
+.nav-item.active .nav-icon { opacity:1; }
+.nav-divider { height:1px; background:var(--mauve); margin:0.8rem 1.5rem; }
+.sidebar-footer { padding:1.2rem 1.5rem; border-top:1px solid var(--mauve); display:flex; justify-content:space-between; align-items:center; }
+.sidebar-footer p { font-size:0.65rem; color:var(--tan); letter-spacing:0.1em; }
+.logout-btn { background:none; border:none; color:var(--tan); font-size:0.68rem; letter-spacing:0.12em; cursor:pointer; font-family:'Times New Roman',Times,serif; text-transform:uppercase; transition:color 0.2s; }
+.logout-btn:hover { color:var(--cream); }
+
+/* Main */
+.main { margin-left:240px; flex:1; min-height:100vh; display:flex; flex-direction:column; }
+.topbar { background:var(--burgundy); padding:0.9rem 2rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; }
+.topbar-left { display:flex; align-items:center; gap:1rem; }
+.topbar-titles h2 { font-size:1.2rem; font-weight:300; letter-spacing:0.18em; color:var(--cream); }
+.topbar-titles p { font-size:0.68rem; color:var(--tan); letter-spacing:0.1em; margin-top:0.15rem; }
+.topbar-right { display:flex; align-items:center; gap:1rem; }
+.search-box { display:flex; align-items:center; background:var(--mauve); border-radius:4px; overflow:hidden; }
+.search-box input { background:transparent; border:none; outline:none; padding:0.55rem 0.75rem; color:var(--cream); font-size:0.78rem; font-family:'Times New Roman',Times,serif; letter-spacing:0.1em; width:190px; }
+.search-box input::placeholder { color:var(--blush); }
+.search-icon { padding:0.55rem 0.65rem; color:var(--tan); font-size:0.85rem; }
+.mobile-toggle { display:none; flex-direction:column; gap:4px; cursor:pointer; padding:0.3rem 0; }
+.mobile-toggle span { width:20px; height:2px; background:var(--cream); transition:all 0.25s; }
+
+/* Content */
+.content { flex:1; padding:1.8rem; overflow-y:auto; }
+
+/* Stats */
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.8rem; }
+.stat-card { background:white; border-radius:6px; padding:1.2rem; border:1px solid var(--blush); }
+.stat-card .label { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--tan); margin-bottom:0.5rem; }
+.stat-card .value { font-size:1.8rem; font-weight:300; color:var(--burgundy); }
+.stat-card .sub { font-size:0.68rem; color:var(--mauve); margin-top:0.2rem; }
+
+/* Section titles */
+.section-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+.section-title h3 { font-size:0.9rem; font-weight:300; letter-spacing:0.18em; text-transform:uppercase; color:var(--burgundy); }
+.btn { padding:0.5rem 1.2rem; background:var(--burgundy); color:var(--cream); border:none; font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; font-family:'Times New Roman',Times,serif; border-radius:3px; transition:background 0.2s; }
+.btn:hover { background:var(--mauve); }
+.btn-outline { background:transparent; border:1px solid var(--burgundy); color:var(--burgundy); }
+.btn-outline:hover { background:var(--burgundy); color:var(--cream); }
+
+/* Tables */
+.table-wrap { background:white; border-radius:6px; border:1px solid var(--blush); overflow:hidden; margin-bottom:1.8rem; }
+table { width:100%; border-collapse:collapse; }
+thead { background:var(--burgundy); }
+thead th { text-align:left; padding:0.75rem 0.9rem; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--cream); font-weight:300; }
+tbody tr { border-bottom:1px solid var(--blush); transition:background 0.15s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:rgba(212,188,173,0.15); }
+tbody td { padding:0.75rem 0.9rem; font-size:0.8rem; color:var(--burgundy); }
+.badge { display:inline-block; padding:0.25rem 0.65rem; border-radius:20px; font-size:0.64rem; letter-spacing:0.1em; text-transform:uppercase; }
+.badge-pending { background:#fff3cd; color:var(--warning); }
+.badge-confirmed { background:#d4edda; color:var(--success); }
+.badge-cancelled { background:#f8d7da; color:var(--cancel); }
+
+/* Two col */
+.two-col { display:grid; grid-template-columns:1.6fr 1fr; gap:1.4rem; }
+
+/* Customer card */
+.customer-list { background:white; border-radius:6px; border:1px solid var(--blush); overflow:hidden; margin-bottom:1.4rem; }
+.customer-item { display:flex; align-items:center; gap:0.75rem; padding:0.7rem 0.9rem; border-bottom:1px solid var(--blush); }
+.customer-item:last-child { border-bottom:none; }
+.customer-avatar { width:34px; height:34px; border-radius:50%; background:var(--blush); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:300; color:var(--burgundy); flex-shrink:0; }
+.customer-info { flex:1; min-width:0; }
+.customer-info .name { font-size:0.8rem; color:var(--burgundy); }
+.customer-info .contact { font-size:0.67rem; color:var(--tan); margin-top:0.1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.customer-bookings { font-size:0.65rem; color:var(--tan); letter-spacing:0.1em; white-space:nowrap; }
+
+/* Service item */
+.service-item-dash { display:flex; justify-content:space-between; align-items:center; padding:0.7rem 0.9rem; border-bottom:1px solid var(--blush); }
+.service-item-dash:last-child { border-bottom:none; }
+.service-item-dash .s-name { font-size:0.8rem; color:var(--burgundy); }
+.service-item-dash .s-meta { font-size:0.67rem; color:var(--tan); margin-top:0.12rem; }
+.service-item-dash .s-price { font-size:0.95rem; font-weight:300; color:var(--burgundy); }
+
+/* Modal */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(64,18,22,0.5); z-index:200; align-items:center; justify-content:center; }
+.modal-overlay.active { display:flex; }
+.modal { background:var(--cream); width:460px; max-width:92vw; border-radius:6px; overflow:hidden; }
+.modal-header { background:var(--burgundy); padding:1.2rem 1.4rem; display:flex; justify-content:space-between; align-items:center; }
+.modal-header h3 { font-size:0.88rem; font-weight:300; letter-spacing:0.2em; color:var(--cream); text-transform:uppercase; }
+.modal-close { background:none; border:none; color:var(--blush); font-size:1.25rem; cursor:pointer; line-height:1; }
+.modal-close:hover { color:var(--cream); }
+.modal-body { padding:1.4rem; }
+.form-group { margin-bottom:1rem; }
+.form-group label { display:block; font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--mauve); margin-bottom:0.35rem; }
+.form-group input, .form-group select { width:100%; padding:0.55rem 0.7rem; border:1px solid var(--blush); background:white; font-size:0.8rem; font-family:'Times New Roman',Times,serif; color:var(--burgundy); border-radius:3px; outline:none; transition:border-color 0.2s; }
+.form-group input:focus, .form-group select:focus { border-color:var(--tan); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
+.modal-footer { padding:0 1.4rem 1.4rem; display:flex; justify-content:flex-end; gap:0.6rem; }
+.btn-cancel { padding:0.5rem 1.2rem; background:transparent; border:1px solid var(--blush); color:var(--mauve); font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; font-family:'Times New Roman',Times,serif; border-radius:3px; }
+.btn-cancel:hover { border-color:var(--mauve); }
+
+/* Actions */
+.actions { display:flex; gap:0.45rem; }
+.btn-sm { padding:0.28rem 0.65rem; font-size:0.64rem; letter-spacing:0.1em; border-radius:3px; cursor:pointer; border:none; font-family:'Times New Roman',Times,serif; text-transform:uppercase; transition:background 0.2s; }
+.btn-confirm { background:#d4edda; color:var(--success); }
+.btn-confirm:hover { background:#b8dfc5; }
+.btn-cancel-sm { background:#f8d7da; color:var(--cancel); }
+.btn-cancel-sm:hover { background:#f1bdc2; }
+.btn-delete { background:#f8d7da; color:var(--cancel); }
+.btn-delete:hover { background:#f1bdc2; }
+
+/* Pages */
+.page { display:none; }
+.page.active { display:block; }
+
+/* Toast */
+.toast { position:fixed; bottom:1.8rem; right:1.8rem; background:var(--burgundy); color:var(--cream); padding:0.7rem 1.3rem; border-radius:4px; font-size:0.74rem; letter-spacing:0.1em; opacity:0; transform:translateY(12px); transition:all 0.3s; z-index:300; pointer-events:none; }
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* Search results dropdown */
+.search-dropdown { position:absolute; top:100%; right:0; width:320px; background:white; border-radius:0 0 6px 6px; border:1px solid var(--blush); border-top:none; max-height:280px; overflow-y:auto; z-index:60; display:none; }
+.search-dropdown.open { display:block; }
+.search-result { padding:0.7rem 0.9rem; border-bottom:1px solid var(--blush); cursor:pointer; transition:background 0.15s; }
+.search-result:last-child { border-bottom:none; }
+.search-result:hover { background:rgba(212,188,173,0.2); }
+.search-result .sr-type { font-size:0.6rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--tan); margin-bottom:0.15rem; }
+.search-result .sr-name { font-size:0.8rem; color:var(--burgundy); }
+.search-result .sr-detail { font-size:0.67rem; color:var(--mauve); margin-top:0.1rem; }
+.search-wrap { position:relative; }
+
+/* Mobile */
+@media (max-width:900px) {
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.open { transform:translateX(0); }
+    .sidebar-close { display:block; }
+    .main { margin-left:0; }
+    .mobile-toggle { display:flex; }
+    .stats-grid { grid-template-columns:repeat(2,1fr); }
+    .two-col { grid-template-columns:1fr; }
+    .search-box input { width:120px; }
+    .content { padding:1rem; }
+    .search-dropdown { width:260px; }
+}
+@media (max-width:560px) {
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .table-wrap { overflow-x:auto; }
+    table { min-width:550px; }
+    .form-row { grid-template-columns:1fr; }
+    .topbar { padding:0.8rem 1rem; }
+    .search-box input { width:90px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── LOGIN PAGE ─── -->
+<div class="login-page" id="loginPage">
+    <div class="login-box">
+        <div class="login-logo">INSIDE</div>
+        <div class="login-sub">by Cass — Dashboard</div>
+        <div class="login-field"><input type="email" id="loginEmail" placeholder="Email address"></div>
+        <div class="login-field"><input type="password" id="loginPass" placeholder="Password" onkeydown="if(event.key==='Enter')loginUser()"></div>
+        <button class="login-btn" onclick="loginUser()">Sign In</button>
+        <div class="login-error" id="loginError"></div>
+        <div class="login-divider"><span></span><p>Or</p><span></span></div>
+        <button class="login-btn" style="background:var(--mauve); margin-top:0;" onclick="loginGoogle()">Sign In with Google</button>
+    </div>
+</div>
+
+<!-- ─── DASHBOARD ─── -->
+<div class="dashboard" id="dashboard">
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-text">
+            <h1>INSIDE BY CASS</h1>
+            <p>Dashboard</p>
+        </div>
+        <button class="sidebar-close" onclick="closeSidebar()">&times;</button>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="navigate('overview')"><div class="nav-icon">◎</div> Overview</div>
+        <div class="nav-item" onclick="navigate('bookings')"><div class="nav-icon">☐</div> Bookings</div>
+        <div class="nav-item" onclick="navigate('customers')"><div class="nav-icon">○</div> Customers</div>
+        <div class="nav-item" onclick="navigate('services')"><div class="nav-icon">◇</div> Services</div>
+        <div class="nav-divider"></div>
+        <a class="nav-item" href="inside-makeup-4-fixed.html" target="_blank"><div class="nav-icon">↗</div> Website</a>
+    </nav>
+    <div class="sidebar-footer">
+        <p>v1.0</p>
+        <button class="logout-btn" onclick="logoutUser()">Logout</button>
+    </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-left">
+            <div class="mobile-toggle" onclick="openSidebar()"><span></span><span></span><span></span></div>
+            <div class="topbar-titles">
+                <h2 id="pageTitle">OVERVIEW</h2>
+                <p id="pageSubtitle">Welcome back, Cassiel</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="search-wrap">
+                <div class="search-box">
+                    <input type="text" placeholder="Search..." id="globalSearch" oninput="globalSearchFn(this.value)" onblur="setTimeout(()=>document.getElementById('searchDropdown').classList.remove('open'),200)">
+                    <div class="search-icon">⌕</div>
+                </div>
+                <div class="search-dropdown" id="searchDropdown"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- OVERVIEW -->
+        <div class="page active" id="page-overview">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="label">Total Bookings</div><div class="value" id="stat-bookings">0</div><div class="sub">All time</div></div>
+                <div class="stat-card"><div class="label">Revenue</div><div class="value" id="stat-revenue">$0</div><div class="sub">Confirmed only</div></div>
+                <div class="stat-card"><div class="label">Customers</div><div class="value" id="stat-customers">0</div><div class="sub">Total registered</div></div>
+                <div class="stat-card"><div class="label">Pending</div><div class="value" id="stat-pending">0</div><div class="sub">Awaiting confirmation</div></div>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="section-title"><h3>Recent Bookings</h3></div>
+                    <div class="table-wrap">
+                        <table><thead><tr><th>Customer</th><th>Service</th><th>Date & Time</th><th>Status</th><th></th></tr></thead>
+                        <tbody id="overview-bookings"></tbody></table>
+                    </div>
+                </div>
+                <div>
+                    <div class="customer-list">
+                        <div class="section-title" style="padding:1rem 0.9rem 0.7rem;"><h3>Customers</h3><button class="btn btn-outline" onclick="navigate('customers')">View All</button></div>
+                        <div id="overview-customers"></div>
+                    </div>
+                    <div class="table-wrap">
+                        <div class="section-title" style="padding:1rem 0.9rem 0.7rem; background:white;"><h3>Services</h3><button class="btn btn-outline" onclick="navigate('services')">Manage</button></div>
+                        <div id="overview-services"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOKINGS -->
+        <div class="page" id="page-bookings">
+            <div class="section-title"><h3>All Bookings</h3><button class="btn" onclick="openModal('booking')">+ New Booking</button></div>
+            <div class="table-wrap">
+                <table><thead><tr><th>Customer</th><th>Service</th><th>Date</th><th>Time</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="bookings-table"></tbody></table>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS -->
+        <div class="page" id="page-customers">
+            <div class="section-title"><h3>All Customers</h3><button class="btn" onclick="openModal('customer')">+ New Customer</button></div>
+            <div class="table-wrap">
+                <table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Bookings</th><th>Actions</th></tr></thead>
+                <tbody id="customers-table"></tbody></table>
+            </div>
+        </div>
+
+        <!-- SERVICES -->
+        <div class="page" id="page-services">
+            <div class="section-title"><h3>All Services</h3><button class="btn" onclick="openModal('service')">+ New Service</button></div>
+            <div class="table-wrap">
+                <table><thead><tr><th>Service Name</th><th>Duration</th><th>Price</th><th>Actions</th></tr></thead>
+                <tbody id="services-table"></tbody></table>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div><!-- end .dashboard -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-booking">
+    <div class="modal">
+        <div class="modal-header"><h3>New Booking</h3><button class="modal-close" onclick="closeModal('booking')">&times;</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>Customer</label><select id="book-customer"></select></div>
+            <div class="form-group"><label>Service</label><select id="book-service" onchange="updateBookingPrice()"></select></div>
+            <div class="form-row">
+                <div class="form-group"><label>Date</label><input type="date" id="book-date"></div>
+                <div class="form-group"><label>Time</label><input type="time" id="book-time"></div>
+            </div>
+            <div class="form-group"><label>Price</label><input type="text" id="book-price" readonly></div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('booking')">Cancel</button><button class="btn" onclick="saveBooking()">Create Booking</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-customer">
+    <div class="modal">
+        <div class="modal-header"><h3>New Customer</h3><button class="modal-close" onclick="closeModal('customer')">&times;</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>Full Name</label><input type="text" id="cust-name" placeholder="e.g. Katia Thermidor"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Phone</label><input type="tel" id="cust-phone" placeholder="514-123-4567"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="cust-email" placeholder="email@example.com"></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('customer')">Cancel</button><button class="btn" onclick="saveCustomer()">Add Customer</button></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-service">
+    <div class="modal">
+        <div class="modal-header"><h3>New Service</h3><button class="modal-close" onclick="closeModal('service')">&times;</button></div>
+        <div class="modal-body">
+            <div class="form-group"><label>Service Name</label><input type="text" id="svc-name" placeholder="e.g. Bridal Makeup"></div>
+            <div class="form-row">
+                <div class="form-group"><label>Duration (min)</label><input type="number" id="svc-duration" placeholder="75"></div>
+                <div class="form-group"><label>Price ($)</label><input type="number" id="svc-price" placeholder="105"></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn-cancel" onclick="closeModal('service')">Cancel</button><button class="btn" onclick="saveService()">Add Service</button></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// SUPABASE CONFIG — paste your keys here
+// ═══════════════════════════════════════════════
+const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+const SUPABASE_KEY = "YOUR_ANON_PUBLIC_KEY";   // Settings → API → anon key
+
+// ═══ HELPERS: authenticated vs anon fetch ═══
+// We store the user's access token after login so authenticated
+// requests can hit the RLS-protected tables.
+let ACCESS_TOKEN = null;
+
+function headers(authenticated) {
+    const h = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' };
+    h['Authorization'] = `Bearer ${(authenticated && ACCESS_TOKEN) ? ACCESS_TOKEN : SUPABASE_KEY}`;
+    return h;
+}
+
+async function sbGet(table, query='') {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*${query ? '&'+query : ''}`, { headers: headers(true) });
+    return res.ok ? res.json() : [];
+}
+async function sbPost(table, data) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+        method:'POST', headers:{...headers(true),'Prefer':'return=representation'}, body:JSON.stringify(data)
+    });
+    return res.ok ? res.json() : null;
+}
+async function sbPatch(table, id, data) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+        method:'PATCH', headers:headers(true), body:JSON.stringify(data)
+    });
+    return res.ok;
+}
+async function sbDelete(table, id) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+        method:'DELETE', headers:headers(true)
+    });
+    return res.ok;
+}
+
+// ═══ IN-MEMORY CACHE ═══
+let services  = [];
+let customers = [];
+let bookings  = [];
+
+// ═══════════════════════════════════════════════
+// AUTH — email/password via Supabase Auth
+// ═══════════════════════════════════════════════
+async function loginUser() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPass').value;
+    document.getElementById('loginError').textContent = '';
+    if (!email || !pass) { document.getElementById('loginError').textContent = 'Please fill in both fields.'; return; }
+
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method:'POST',
+        headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body: JSON.stringify({ email, password: pass })
+    });
+    if (res.ok) {
+        const data = await res.json();
+        ACCESS_TOKEN = data.access_token;
+        // persist for page refresh
+        sessionStorage.setItem('sb_token', ACCESS_TOKEN);
+        showDashboard();
+    } else {
+        document.getElementById('loginError').textContent = 'Invalid email or password.';
+    }
+}
+
+// Google sign-in: Supabase OAuth redirects back with token in URL hash
+async function loginGoogle() {
+    // opens Supabase Google OAuth flow in same tab; on return the token is in the URL
+    window.location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.origin + window.location.pathname)}`;
+}
+
+function logoutUser() {
+    ACCESS_TOKEN = null;
+    sessionStorage.removeItem('sb_token');
+    document.getElementById('dashboard').classList.remove('visible');
+    document.getElementById('loginPage').classList.remove('hidden');
+}
+
+function showDashboard() {
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('dashboard').classList.add('visible');
+    loadAllData();
+}
+
+// ─── Check for OAuth redirect or persisted token on page load ───
+(async () => {
+    // 1) OAuth callback — token arrives in URL fragment
+    const hash = new URLSearchParams(window.location.hash.replace('#',''));
+    if (hash.get('access_token')) {
+        ACCESS_TOKEN = hash.get('access_token');
+        sessionStorage.setItem('sb_token', ACCESS_TOKEN);
+        window.history.replaceState(null, '', window.location.pathname); // clean URL
+        showDashboard();
+        return;
+    }
+    // 2) Persisted session token
+    const saved = sessionStorage.getItem('sb_token');
+    if (saved) {
+        ACCESS_TOKEN = saved;
+        // quick validation: try to hit a protected endpoint
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/services?select=id&limit=1`, { headers: headers(true) });
+        if (res.ok) { showDashboard(); return; }
+        // token expired
+        sessionStorage.removeItem('sb_token');
+    }
+})();
+
+// ═══════════════════════════════════════════════
+// LOAD DATA
+// ═══════════════════════════════════════════════
+async function loadAllData() {
+    [services, customers, bookings] = await Promise.all([
+        sbGet('services'),
+        sbGet('customers'),
+        sbGet('bookings', 'order=date.desc')
+    ]);
+    renderAll();
+}
+
+// ═══ SEED — call seedData() once in console if tables are empty ═══
+async function seedData() {
+    const svcs = await sbGet('services');
+    if (svcs.length === 0) {
+        for (const s of [
+            {name:'Everyday Makeup Consultation',duration:75,price:80},
+            {name:'Full Glam Makeup',duration:105,price:125},
+            {name:'Makeup Lesson + Personalized',duration:150,price:200},
+            {name:'Soft Glam Makeup',duration:75,price:105}
+        ]) await sbPost('services', s);
+        console.log('Services seeded.');
+    }
+    const custs = await sbGet('customers');
+    if (custs.length === 0) {
+        for (const c of [
+            {name:'Cassandra',phone:'(514) 797-5988',email:'ca-re@hotmail.com'},
+            {name:'Dave Altidor',phone:'(438) 930-6540',email:'Onemorerep@outlook.fr'},
+            {name:'Jherry D',phone:'(438) 929-7035',email:'Info@jherryduperval.com'},
+            {name:'Katia Thermidor',phone:'(514) 654-4415',email:null},
+            {name:'Keturah',phone:'(438) 867-3524',email:null},
+            {name:'Livy',phone:'(514) 944-1067',email:null},
+            {name:'Mado Oschescha',phone:'(514) 224-3087',email:'madojeanty@outlook.com'},
+            {name:'Micalle Mézuma',phone:'(514) 603-7950',email:'micalle17@gmail.com'},
+            {name:'Naida',phone:'(514) 241-7519',email:null},
+            {name:'Naomie',phone:'(514) 550-4633',email:null}
+        ]) await sbPost('customers', c);
+        console.log('Customers seeded.');
+    }
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function getCustomer(id) { return customers.find(c => c.id === id); }
+function getService(id)  { return services.find(s => s.id === id); }
+function formatDuration(mins) {
+    const h = Math.floor(mins/60), m = mins%60;
+    return h>0 ? (m>0 ? `${h} hr ${m} min` : `${h} hr`) : `${m} min`;
+}
+function formatTime(t) {
+    const [h,m] = t.split(':').map(Number);
+    return `${h>12?h-12:h||12}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+}
+function formatDate(d) {
+    const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const date = new Date(d+'T00:00:00');
+    return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+}
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-'+page).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.textContent.trim().toLowerCase().startsWith(page.substring(0,4))) n.classList.add('active');
+    });
+    const titles = {
+        overview:  ['OVERVIEW','Welcome back, Cassiel'],
+        bookings:  ['BOOKINGS','Manage all appointments'],
+        customers: ['CUSTOMERS','Your client list'],
+        services:  ['SERVICES','Manage offerings']
+    };
+    document.getElementById('pageTitle').textContent    = titles[page][0];
+    document.getElementById('pageSubtitle').textContent = titles[page][1];
+    closeSidebar();
+    renderAll();
+}
+
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════
+function openModal(type) {
+    if (type==='booking') populateBookingForm();
+    document.getElementById('modal-'+type).classList.add('active');
+}
+function closeModal(type) { document.getElementById('modal-'+type).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+    o.addEventListener('click', e => { if (e.target===o) o.classList.remove('active'); });
+});
+
+// ─── BOOKING MODAL ───
+function populateBookingForm() {
+    document.getElementById('book-customer').innerHTML =
+        '<option value="">Select customer...</option>' +
+        customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    document.getElementById('book-service').innerHTML =
+        '<option value="">Select service...</option>' +
+        services.map(s => `<option value="${s.id}">${s.name} — $${s.price}</option>`).join('');
+    document.getElementById('book-date').value  = '';
+    document.getElementById('book-time').value  = '';
+    document.getElementById('book-price').value = '';
+}
+function updateBookingPrice() {
+    const svc = getService(Number(document.getElementById('book-service').value));
+    document.getElementById('book-price').value = svc ? `$${svc.price}` : '';
+}
+async function saveBooking() {
+    const cId  = Number(document.getElementById('book-customer').value);
+    const sId  = Number(document.getElementById('book-service').value);
+    const date = document.getElementById('book-date').value;
+    const time = document.getElementById('book-time').value;
+    if (!cId||!sId||!date||!time) { showToast('Please fill all fields'); return; }
+    const row = await sbPost('bookings', { customer_id:cId, service_id:sId, date, time, status:'pending' });
+    if (row) { closeModal('booking'); showToast('Booking created'); await loadAllData(); }
+    else showToast('Failed to create booking');
+}
+
+// ─── CUSTOMER MODAL ───
+async function saveCustomer() {
+    const name  = document.getElementById('cust-name').value.trim();
+    const phone = document.getElementById('cust-phone').value.trim();
+    const email = document.getElementById('cust-email').value.trim();
+    if (!name) { showToast('Name is required'); return; }
+    const row = await sbPost('customers', { name, phone, email: email||null });
+    if (row) {
+        document.getElementById('cust-name').value  = '';
+        document.getElementById('cust-phone').value = '';
+        document.getElementById('cust-email').value = '';
+        closeModal('customer'); showToast('Customer added'); await loadAllData();
+    } else showToast('Failed to add customer');
+}
+
+// ─── SERVICE MODAL ───
+async function saveService() {
+    const name     = document.getElementById('svc-name').value.trim();
+    const duration = Number(document.getElementById('svc-duration').value);
+    const price    = Number(document.getElementById('svc-price').value);
+    if (!name||!duration||!price) { showToast('Please fill all fields'); return; }
+    const row = await sbPost('services', { name, duration, price });
+    if (row) {
+        document.getElementById('svc-name').value     = '';
+        document.getElementById('svc-duration').value = '';
+        document.getElementById('svc-price').value    = '';
+        closeModal('service'); showToast('Service added'); await loadAllData();
+    } else showToast('Failed to add service');
+}
+
+// ═══════════════════════════════════════════════
+// CRUD ACTIONS
+// ═══════════════════════════════════════════════
+async function confirmBooking(id) {
+    if (await sbPatch('bookings',id,{status:'confirmed'})) { showToast('Booking confirmed'); await loadAllData(); }
+}
+async function cancelBooking(id) {
+    if (await sbPatch('bookings',id,{status:'cancelled'})) { showToast('Booking cancelled'); await loadAllData(); }
+}
+async function deleteBooking(id) {
+    if (await sbDelete('bookings',id)) { showToast('Booking deleted'); await loadAllData(); }
+}
+async function deleteCustomer(id) {
+    // bookings cascade-delete via FK, just delete the customer
+    if (await sbDelete('customers',id)) { showToast('Customer removed'); await loadAllData(); }
+}
+async function deleteService(id) {
+    if (await sbDelete('services',id)) { showToast('Service removed'); await loadAllData(); }
+}
+
+// ═══════════════════════════════════════════════
+// GLOBAL SEARCH
+// ═══════════════════════════════════════════════
+function globalSearchFn(query) {
+    const dd = document.getElementById('searchDropdown');
+    const q = query.toLowerCase().trim();
+    if (!q) { dd.classList.remove('open'); dd.innerHTML=''; return; }
+    let results = [];
+
+    customers.filter(c => c.name.toLowerCase().includes(q) || (c.phone||'').includes(q) || (c.email||'').toLowerCase().includes(q))
+        .forEach(c => results.push({ type:'Customer', name:c.name, detail:`${c.phone||''}${c.email?' · '+c.email:''}`, action:`navigate('customers')` }));
+
+    services.filter(s => s.name.toLowerCase().includes(q))
+        .forEach(s => results.push({ type:'Service', name:s.name, detail:`${formatDuration(s.duration)} · $${s.price}`, action:`navigate('services')` }));
+
+    bookings.forEach(b => {
+        const c = getCustomer(b.customer_id);
+        const s = getService(b.service_id);
+        const gn = b.guest_name || '';
+        if ((c && c.name.toLowerCase().includes(q)) || (s && s.name.toLowerCase().includes(q)) || gn.toLowerCase().includes(q)) {
+            results.push({ type:'Booking', name: c?c.name:(gn||'Guest'), detail:`${s?s.name:'?'} · ${formatDate(b.date)} · ${b.status}`, action:`navigate('bookings')` });
+        }
+    });
+
+    if (results.length===0) {
+        dd.innerHTML = '<div style="padding:1rem 0.9rem; font-size:0.75rem; color:var(--tan); letter-spacing:0.1em;">No results found</div>';
+    } else {
+        dd.innerHTML = results.slice(0,8).map(r => `
+            <div class="search-result" onclick="${r.action}; document.getElementById('globalSearch').value=''; document.getElementById('searchDropdown').classList.remove('open');">
+                <div class="sr-type">${r.type}</div>
+                <div class="sr-name">${r.name}</div>
+                <div class="sr-detail">${r.detail}</div>
+            </div>`).join('');
+    }
+    dd.classList.add('open');
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+function renderAll() {
+    renderStats();
+    renderOverviewBookings();
+    renderOverviewCustomers();
+    renderOverviewServices();
+    renderBookingsTable();
+    renderCustomersTable();
+    renderServicesTable();
+}
+
+function renderStats() {
+    document.getElementById('stat-bookings').textContent  = bookings.length;
+    const rev = bookings.filter(b=>b.status==='confirmed').reduce((s,b)=>{ const sv=getService(b.service_id); return s+(sv?sv.price:0); },0);
+    document.getElementById('stat-revenue').textContent   = '$'+rev;
+    document.getElementById('stat-customers').textContent = customers.length;
+    document.getElementById('stat-pending').textContent   = bookings.filter(b=>b.status==='pending').length;
+}
+
+function renderOverviewBookings() { renderBookingRows('overview-bookings', bookings.slice(0,5), true); }
+
+function renderBookingRows(targetId, list, compact) {
+    const tbody = document.getElementById(targetId);
+    tbody.innerHTML = list.map(b => {
+        const c = getCustomer(b.customer_id);
+        const s = getService(b.service_id);
+        const displayName = c ? c.name : (b.guest_name || 'Guest');
+        if (compact) {
+            return `<tr>
+                <td>${displayName}</td>
+                <td>${s?s.name:'—'}</td>
+                <td>${formatDate(b.date)} ${formatTime(b.time)}</td>
+                <td><span class="badge badge-${b.status}">${b.status}</span></td>
+                <td><div class="actions">
+                    ${b.status==='pending'?`<button class="btn-sm btn-confirm" onclick="confirmBooking(${b.id})">Confirm</button><button class="btn-sm btn-cancel-sm" onclick="cancelBooking(${b.id})">Cancel</button>`:''}
+                    ${b.status!=='pending'?`<button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})">Delete</button>`:''}
+                </div></td>`;
+        }
+        return `<tr>
+            <td>${displayName}</td>
+            <td>${s?s.name:'—'}</td>
+            <td>${formatDate(b.date)}</td>
+            <td>${formatTime(b.time)}</td>
+            <td>$${s?s.price:0}</td>
+            <td><span class="badge badge-${b.status}">${b.status}</span></td>
+            <td><div class="actions">
+                ${b.status==='pending'?`<button class="btn-sm btn-confirm" onclick="confirmBooking(${b.id})">✓</button><button class="btn-sm btn-cancel-sm" onclick="cancelBooking(${b.id})">✕</button>`:''}
+                <button class="btn-sm btn-delete" onclick="deleteBooking(${b.id})">⌫</button>
+            </div></td>`;
+    }).join('');
+}
+
+function renderOverviewCustomers() {
+    document.getElementById('overview-customers').innerHTML = customers.slice(0,5).map(c => {
+        const count = bookings.filter(b=>b.customer_id===c.id).length;
+        const initials = c.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+        return `<div class="customer-item">
+            <div class="customer-avatar">${initials}</div>
+            <div class="customer-info"><div class="name">${c.name}</div><div class="contact">${c.phone||''}${c.email?' · '+c.email:''}</div></div>
+            <div class="customer-bookings">${count} booking${count!==1?'s':''}</div>
+        </div>`;
+    }).join('');
+}
+
+function renderOverviewServices() {
+    document.getElementById('overview-services').innerHTML = services.map(s => `
+        <div class="service-item-dash">
+            <div><div class="s-name">${s.name}</div><div class="s-meta">${formatDuration(s.duration)}</div></div>
+            <div class="s-price">$${s.price}</div>
+        </div>`).join('');
+}
+
+function renderBookingsTable() { renderBookingRows('bookings-table', bookings, false); }
+
+function renderCustomersTable() {
+    document.getElementById('customers-table').innerHTML = customers.map(c => {
+        const count = bookings.filter(b=>b.customer_id===c.id).length;
+        return `<tr><td>${c.name}</td><td>${c.phone||'—'}</td><td>${c.email||'—'}</td><td>${count}</td>
+            <td><div class="actions"><button class="btn-sm btn-delete" onclick="deleteCustomer(${c.id})">Delete</button></div></td></tr>`;
+    }).join('');
+}
+
+function renderServicesTable() {
+    document.getElementById('services-table').innerHTML = services.map(s => `
+        <tr><td>${s.name}</td><td>${formatDuration(s.duration)}</td><td>$${s.price}</td>
+            <td><div class="actions"><button class="btn-sm btn-delete" onclick="deleteService(${s.id})">Delete</button></div></td></tr>`).join('');
+}
+</script>
+</body>
+</html>
